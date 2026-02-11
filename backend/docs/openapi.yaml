@@ -1,0 +1,338 @@
+openapi: 3.0.3
+
+info:
+  title: API SETHAS BTP
+  description: API de gestion d’entreprise BTP (Sethas)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Serveur local
+
+tags:
+  - name: Auth
+  - name: Utilisateurs
+  - name: Chantiers
+  - name: Devis
+  - name: Factures
+  - name: Stocks
+  - name: Présences
+  - name: Dashboard
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ---------- AUTH ----------
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          example: admin@sethas.com
+        password:
+          type: string
+          example: password123
+
+    Register:
+      type: object
+      required: [firstName, lastName, email, password, role]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          example: admin
+
+    RefreshToken:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    ChangePassword:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    # ---------- USERS ----------
+    UserUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        isActive:
+          type: boolean
+
+    # ---------- CHANTIERS ----------
+    ChantierCreate:
+      type: object
+      required: [nomChantier, adresse, budgetTotal]
+      properties:
+        nomChantier:
+          type: string
+        adresse:
+          type: string
+        budgetTotal:
+          type: number
+        statut:
+          type: string
+
+    ChantierUpdate:
+      type: object
+      properties:
+        nomChantier:
+          type: string
+        adresse:
+          type: string
+        budgetTotal:
+          type: number
+        statut:
+          type: string
+
+    # ---------- DEVIS ----------
+    DevisCreate:
+      type: object
+      required: [chantierId, clientNom, lignes]
+      properties:
+        chantierId:
+          type: integer
+        clientNom:
+          type: string
+        lignes:
+          type: array
+          items:
+            type: object
+            properties:
+              description:
+                type: string
+              quantite:
+                type: number
+              prixUnitaire:
+                type: number
+
+    DevisUpdate:
+      type: object
+      properties:
+        clientNom:
+          type: string
+
+    DevisStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: accepte
+
+    # ---------- FACTURES ----------
+    FactureCreate:
+      type: object
+      required: [chantierId, clientNom, montantTotal, dateEcheance]
+      properties:
+        chantierId:
+          type: integer
+        clientNom:
+          type: string
+        montantTotal:
+          type: number
+        dateEcheance:
+          type: string
+          format: date
+
+    FactureUpdate:
+      type: object
+      properties:
+        clientNom:
+          type: string
+        montantTotal:
+          type: number
+        dateEcheance:
+          type: string
+          format: date
+
+    FacturePayment:
+      type: object
+      required: [montant, modePaiement]
+      properties:
+        montant:
+          type: number
+        modePaiement:
+          type: string
+
+    # ---------- STOCKS ----------
+    StockCreate:
+      type: object
+      required: [nom, quantite, seuilAlerte]
+      properties:
+        nom:
+          type: string
+        quantite:
+          type: number
+        seuilAlerte:
+          type: number
+
+    StockUpdate:
+      type: object
+      properties:
+        quantite:
+          type: number
+        seuilAlerte:
+          type: number
+
+    StockMovement:
+      type: object
+      required: [stockId, type, quantite]
+      properties:
+        stockId:
+          type: integer
+        type:
+          type: string
+          example: entree
+        quantite:
+          type: number
+        description:
+          type: string
+
+    # ---------- PRESENCES ----------
+    PresenceCreate:
+      type: object
+      required: [userId, date, heureArrivee]
+      properties:
+        userId:
+          type: integer
+        date:
+          type: string
+          format: date
+        heureArrivee:
+          type: string
+        heureDepart:
+          type: string
+
+    PresenceUpdate:
+      type: object
+      properties:
+        heureArrivee:
+          type: string
+        heureDepart:
+          type: string
+
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Connexion utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        200:
+          description: Connexion réussie
+
+  /auth/refresh-token:
+    post:
+      tags: [Auth]
+      summary: Rafraîchir le token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshToken"
+      responses:
+        200:
+          description: Token rafraîchi
+
+  /auth/profile:
+    get:
+      tags: [Auth]
+      summary: Profil utilisateur
+      responses:
+        200:
+          description: Profil récupéré
+    put:
+      tags: [Auth]
+      summary: Mettre à jour le profil
+      responses:
+        200:
+          description: Profil mis à jour
+
+  /auth/change-password:
+    post:
+      tags: [Auth]
+      summary: Changer le mot de passe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePassword"
+      responses:
+        200:
+          description: Mot de passe changé
+
+  # ---------- USERS ----------
+  /users:
+    get:
+      tags: [Utilisateurs]
+      summary: Liste des utilisateurs
+      responses:
+        200:
+          description: Liste des utilisateurs
+
+  /users/{id}:
+    get:
+      tags: [Utilisateurs]
+      summary: Détails utilisateur
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        200:
+          description: Utilisateur trouvé
+    put:
+      tags: [Utilisateurs]
+      summary: Mettre à jour utilisateur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        200:
+          description: Utilisateur mis à jour
+    delete:
+      tags: [Utilisateurs]
+      summary: Désactiver utilisateur
+      responses:
