@@ -8,7 +8,7 @@ import { calculateBonAchat } from "../services/bonAchatCalculator.service.js"
 export const addBonAchatLine = async (req, res) => {
   try {
     const { id: bonAchatId } = req.params
-    const { designation, quantity, unit, unitPrice, order } = req.body
+    const { designation, description, quantity, unit, unitPrice, order } = req.body
 
     const bonAchat = await BonAchat.findByPk(bonAchatId)
 
@@ -28,7 +28,7 @@ export const addBonAchatLine = async (req, res) => {
 
     const line = await BonAchatLine.create({
       bonAchatId,
-      designation,
+      designation: designation || description || "Ligne bon d’achat",
       quantity,
       unit,
       unitPrice,
