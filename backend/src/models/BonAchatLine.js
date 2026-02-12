@@ -16,10 +16,14 @@ const BonAchatLine = sequelize.define(
       field: "bon_achat_id",
     },
 
-    articleId: {
-      type: DataTypes.UUID,
+    designation: {
+      type: DataTypes.STRING,
       allowNull: false,
-      field: "article_id",
+    },
+
+    unit: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
 
     quantity: {
@@ -37,6 +41,11 @@ const BonAchatLine = sequelize.define(
       type: DataTypes.DECIMAL(12, 2),
       allowNull: false,
     },
+
+    order: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
   },
   {
     tableName: "bon_achat_lines",
@@ -53,5 +62,4 @@ BonAchatLine.beforeSave((line) => {
 })
 
 export default BonAchatLine
-
 
