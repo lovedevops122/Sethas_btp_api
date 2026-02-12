@@ -64,6 +64,16 @@ Facture.belongsTo(Devis, {
   as: "devis",
 })
 
+Chantier.hasMany(Facture, {
+  foreignKey: "chantier_id",
+  as: "factures",
+})
+
+Facture.belongsTo(Chantier, {
+  foreignKey: "chantier_id",
+  as: "chantier",
+})
+
 Facture.hasMany(FactureLine, {
   foreignKey: "facture_id",
   as: "lines",
@@ -173,11 +183,6 @@ BonAchatLine.belongsTo(BonAchat, {
   as: "bon",
 })
 
-BonAchatLine.belongsTo(Article, {
-  foreignKey: "article_id",
-  as: "article",
-})
-
 /* ===========================
    EXPORTS
 =========================== */
@@ -211,5 +216,4 @@ export default {
   Facture,
   FactureLine,
 }
-
 
