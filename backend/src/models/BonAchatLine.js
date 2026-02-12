@@ -16,10 +16,14 @@ const BonAchatLine = sequelize.define(
       field: "bon_achat_id",
     },
 
-    articleId: {
-      type: DataTypes.UUID,
+    designation: {
+      type: DataTypes.STRING,
       allowNull: false,
-      field: "article_id",
+    },
+
+    unit: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
 
     quantity: {
@@ -36,22 +40,39 @@ const BonAchatLine = sequelize.define(
     total: {
       type: DataTypes.DECIMAL(12, 2),
       allowNull: false,
+      defaultValue: 0,
+    },
+
+    order: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
     },
   },
   {
     tableName: "bon_achat_lines",
     underscored: true,
-    timestamps: false,
+    timestamps: true,
   }
 )
 
 /* =========================
    CALCUL TOTAL LIGNE
 ========================= */
+BonAchatLine.beforeValidate((line) => {
+  if (!line.designation) {
+    line.designation = "Ligne bon d’achat"
+  }
+
+  const quantity = Number(line.quantity || 0)
+  const unitPrice = Number(line.unitPrice || 0)
+  line.total = quantity * unitPrice
+})
+
 BonAchatLine.beforeSave((line) => {
-  line.total = Number(line.quantity) * Number(line.unitPrice)
+  const quantity = Number(line.quantity || 0)
+  const unitPrice = Number(line.unitPrice || 0)
+  line.total = quantity * unitPrice
 })
 
 export default BonAchatLine
-
 
